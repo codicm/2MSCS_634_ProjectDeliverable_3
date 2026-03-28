@@ -117,3 +117,84 @@ Develop regression models to predict `Treatment_Cost` and compare model performa
   - Contains Deliverable 1 and Deliverable 2 code, detailed comments, model evaluation tables, and visual comparisons.
 - `README.md`
   - Summarizes dataset, preprocessing, regression modeling steps, evaluation results, insights, and challenges.
+
+---
+
+# Deliverable 3: Classification, Clustering, and Pattern Mining
+
+## Objective
+Build classification and clustering models, perform hyperparameter tuning, apply association rule mining, and interpret practical implications.
+
+## Classification Modeling
+
+### Setup
+- **Target**: `Outcome` (Deceased, Recovered, Referred)
+- **Models**:
+  - Decision Tree Classifier
+  - k-Nearest Neighbors (k-NN)
+- **Hyperparameter tuning**:
+  - Method: `GridSearchCV` (5-fold CV)
+  - Tuned model: k-NN
+  - Search space:
+    - `n_neighbors`: [3, 5, 7, 9, 11]
+    - `weights`: [uniform, distance]
+    - `metric`: [euclidean]
+  - Best parameters: `n_neighbors=5`, `weights=distance`, `metric=euclidean`
+
+### Classification Results
+
+| Model | Accuracy | F1 (Weighted) | ROC AUC (Micro, OvR) |
+|---|---:|---:|---:|
+| Tuned k-NN | 0.38 | 0.3813 | 0.5602 |
+| Decision Tree | 0.28 | 0.2793 | 0.4674 |
+
+### Interpretation
+- Tuned k-NN outperformed Decision Tree across Accuracy, F1, and ROC AUC.
+- Confusion matrices show non-trivial class overlap, indicating the `Outcome` classes are hard to separate with current features.
+
+## Clustering Modeling (K-Means)
+
+### Approach
+- Standardized numeric features: `Age`, `BMI`, `Cholesterol_Level`, `Systolic_BP`, `Diastolic_BP`, `Length_of_Stay`, `Treatment_Cost`.
+- Selected cluster count using silhouette scores for `k = 2..6`.
+- Best configuration: **k=6** (highest silhouette in tested range).
+- Visualized clusters in 2D using PCA.
+
+### Cluster Highlights (mean profiles)
+- Cluster groups show meaningful differences in age, BMI, blood pressure patterns, stay length, and average treatment cost.
+- Example contrast:
+  - One segment has older patients with shorter stays and higher average treatment cost.
+  - Another segment has younger patients with higher blood pressure and lower average treatment cost.
+- These segments can support targeted care pathways and resource allocation planning.
+
+## Association Rule Mining (Apriori)
+
+### Approach
+- Built a binary basket from risk flags and one-hot encoded diagnosis/outcome fields.
+- Mining setup:
+  - `min_support = 0.10`
+  - Rule filter: `lift >= 1.05`
+
+### Top Rules (examples)
+- `Diabetic -> Dx_Diabetes` (support 0.142, confidence 0.272, lift 1.183)
+- `Dx_Diabetes -> Diabetic` (support 0.142, confidence 0.617, lift 1.183)
+- `Smoker -> Dx_Diabetes` (support 0.126, confidence 0.266, lift 1.156)
+- `Outcome_Referred -> High_Cholesterol` (support 0.160, confidence 0.449, lift 1.096)
+
+### Practical Relevance
+- Co-occurrence patterns can inform screening protocols (e.g., stronger focus on diabetic and smoker populations for diabetes-related care pathways).
+- Outcome-linked risk indicators (e.g., high cholesterol with referred outcomes) can guide follow-up planning and triage prioritization.
+
+## Deliverable 3 Challenges and Resolutions
+- **Challenge**: Moderate classification performance due to overlap among outcome classes.
+  - **Resolution**: Applied hyperparameter tuning and multiple evaluation lenses (Accuracy, weighted F1, ROC AUC, confusion matrices) for robust comparison.
+- **Challenge**: Cluster separation is modest in 2D projection.
+  - **Resolution**: Used silhouette-based `k` selection and profile tables to support interpretation beyond visualization.
+- **Challenge**: Association rules can become noisy with low thresholds.
+  - **Resolution**: Filtered rules by minimum support and lift, then prioritized top rules by lift and confidence.
+
+## Submission Artifacts for Deliverable 3
+- `Deliverable_1_Healthcare_Data_Cleaning_EDA.ipynb`
+  - Includes full classification, tuning, confusion matrix/ROC analysis, K-Means clustering, and Apriori rule mining with visual outputs.
+- `README.md`
+  - Summarizes Deliverable 3 workflow, metrics, pattern insights, practical applications, and encountered challenges.
